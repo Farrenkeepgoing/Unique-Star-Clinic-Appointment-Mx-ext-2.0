@@ -1,0 +1,8 @@
+{
+  "name": "Unique Star Clinic Appointment Mx ext 2.0 ",
+  "description": "Comprehensive clinic appointment management system featuring patient profiles and dynamic therapist slot scheduling.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,249 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Explicitly authorized clinic administrator record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "role", "createdAt"]
+    },
+    "ClinicGoogleSheetSettings": {
+      "title": "ClinicGoogleSheetSettings",
+      "description": "Shared Mastercopy Google Sheet configuration pre-saved for all clinic devices. Only Admins can create or update.",
+      "type": "object",
+      "properties": {
+        "spreadsheetId": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "spreadsheetName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "availableTabs": {
+          "type": "array",
+          "description": "Cached list of tab names from the connected Google Sheet (up to 36 tabs)."
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "spreadsheetId",
+        "spreadsheetName",
+        "availableTabs",
+        "updatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PublicClinicResidents": {
+      "title": "PublicClinicResidents",
+      "description": "Sanitized public practitioner directory (Dr names, operating days/hours, room numbers; zero PII) synced from Admin/Resident portal for real-time Patient Portal updates.",
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "residentsJson": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120000
+        },
+        "residentCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "residentsJson",
+        "residentCount",
+        "updatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PublicClinicLiveSlots": {
+      "title": "PublicClinicLiveSlots",
+      "description": "Anonymized occupied slot timetable blocks (date, startTime, endTime, therapistId, status; zero patient PII) synced in real time for the separate Patient Portal app.",
+      "type": "object",
+      "properties": {
+        "schemaVersion": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "slotsJson": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 250000
+        },
+        "slotCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2000
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "slotsJson",
+        "slotCount",
+        "updatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PortalBookingRequest": {
+      "title": "PortalBookingRequest",
+      "description": "Patient self-booking proposal submitted from the public Patient Portal app; readable and manageable exclusively by verified clinic Admins.",
+      "type": "object",
+      "properties": {
+        "patientName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "contactNo": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 40
+        },
+        "therapistId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "startTime": {
+          "type": "string",
+          "pattern": "^\\d{2}:\\d{2}$"
+        },
+        "endTime": {
+          "type": "string",
+          "pattern": "^\\d{2}:\\d{2}$"
+        },
+        "durationMinutes": {
+          "type": "integer",
+          "enum": [30, 60]
+        },
+        "caseType": {
+          "type": "string",
+          "enum": ["recurring_case", "new_case"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending_approval", "confirmed", "cancelled"]
+        },
+        "adminNote": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "patientName",
+        "contactNo",
+        "therapistId",
+        "date",
+        "startTime",
+        "endTime",
+        "durationMinutes",
+        "caseType",
+        "status",
+        "adminNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin UID registry."
+    },
+    "/clinic_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/ClinicGoogleSheetSettings" },
+      "description": "Clinic-wide settings documents; 'google_sheet' stores the pre-saved Mastercopy Google Sheet ID and metadata."
+    },
+    "/public_clinic/{publicId}": {
+      "schema": { "$ref": "#/entities/PublicClinicResidents" },
+      "description": "Publicly readable singleton clinic broadcast docs ('residents' and 'live_slots') with zero patient PII."
+    },
+    "/portal_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/PortalBookingRequest" },
+      "description": "Write-only for public Patient Portal booking submissions; read/update restricted strictly to Admin."
+    }
+  }
+}

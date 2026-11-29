@@ -1,0 +1,335 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default-Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Hardened Global Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'hyingtan98@gmail.com'
+      );
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['uid', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'role', 'createdAt']) &&
+        isValidId(data.uid) &&
+        data.role is string &&
+        data.role == 'admin' &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidClinicGoogleSheetSettings(data) {
+      return data.keys().hasAll([
+          'spreadsheetId',
+          'spreadsheetName',
+          'availableTabs',
+          'updatedByUid',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'spreadsheetId',
+          'spreadsheetName',
+          'availableTabs',
+          'updatedByUid',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.spreadsheetId is string &&
+        data.spreadsheetId.size() >= 10 &&
+        data.spreadsheetId.size() <= 128 &&
+        data.spreadsheetId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.spreadsheetName is string &&
+        data.spreadsheetName.size() >= 1 &&
+        data.spreadsheetName.size() <= 120 &&
+        data.availableTabs is list &&
+        data.availableTabs.size() <= 36 &&
+        (
+          data.availableTabs.size() == 0 ||
+          (
+            data.availableTabs[0] is string &&
+            data.availableTabs[0].size() >= 1 &&
+            data.availableTabs[0].size() <= 60
+          )
+        ) &&
+        isValidId(data.updatedByUid) &&
+        data.updatedByUid == request.auth.uid &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPublicResidents(data) {
+      return data.keys().hasAll([
+          'schemaVersion',
+          'residentsJson',
+          'residentCount',
+          'updatedByUid',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'schemaVersion',
+          'residentsJson',
+          'residentCount',
+          'updatedByUid',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.schemaVersion is int &&
+        data.schemaVersion >= 1 &&
+        data.schemaVersion <= 10 &&
+        data.residentsJson is string &&
+        data.residentsJson.size() >= 2 &&
+        data.residentsJson.size() <= 120000 &&
+        data.residentCount is int &&
+        data.residentCount >= 1 &&
+        data.residentCount <= 50 &&
+        isValidId(data.updatedByUid) &&
+        data.updatedByUid == request.auth.uid &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPublicLiveSlots(data) {
+      return data.keys().hasAll([
+          'schemaVersion',
+          'slotsJson',
+          'slotCount',
+          'updatedByUid',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'schemaVersion',
+          'slotsJson',
+          'slotCount',
+          'updatedByUid',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.schemaVersion is int &&
+        data.schemaVersion >= 1 &&
+        data.schemaVersion <= 10 &&
+        data.slotsJson is string &&
+        data.slotsJson.size() >= 2 &&
+        data.slotsJson.size() <= 250000 &&
+        data.slotCount is int &&
+        data.slotCount >= 0 &&
+        data.slotCount <= 2000 &&
+        isValidId(data.updatedByUid) &&
+        data.updatedByUid == request.auth.uid &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPortalRequest(data) {
+      return data.keys().hasAll([
+          'patientName',
+          'contactNo',
+          'therapistId',
+          'date',
+          'startTime',
+          'endTime',
+          'durationMinutes',
+          'caseType',
+          'status',
+          'adminNote',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'patientName',
+          'contactNo',
+          'therapistId',
+          'date',
+          'startTime',
+          'endTime',
+          'durationMinutes',
+          'caseType',
+          'status',
+          'adminNote',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.patientName is string &&
+        data.patientName.size() >= 1 &&
+        data.patientName.size() <= 120 &&
+        data.contactNo is string &&
+        data.contactNo.size() >= 3 &&
+        data.contactNo.size() <= 40 &&
+        isValidId(data.therapistId) &&
+        data.date is string &&
+        data.date.size() == 10 &&
+        data.date.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        data.startTime is string &&
+        data.startTime.size() == 5 &&
+        data.startTime.matches('^\\d{2}:\\d{2}$') &&
+        data.endTime is string &&
+        data.endTime.size() == 5 &&
+        data.endTime.matches('^\\d{2}:\\d{2}$') &&
+        data.durationMinutes is int &&
+        (data.durationMinutes == 30 || data.durationMinutes == 60) &&
+        data.caseType is string &&
+        (data.caseType == 'recurring_case' || data.caseType == 'new_case') &&
+        data.status is string &&
+        (
+          data.status == 'pending_approval' ||
+          data.status == 'confirmed' ||
+          data.status == 'cancelled'
+        ) &&
+        data.adminNote is string &&
+        data.adminNote.size() <= 300 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // 4. Collection Rules (Auth -> Static Validation -> Relational Validation)
+    match /admins/{adminId} {
+      allow get: if isVerifiedUser() && isValidId(adminId) && (request.auth.uid == adminId || isAdmin());
+      allow list: if false;
+      allow create: if isVerifiedUser() &&
+        isValidId(adminId) &&
+        isValidAdminUser(incoming()) &&
+        incoming().uid == adminId &&
+        incoming().createdAt == request.time &&
+        isAdmin();
+      allow update: if false;
+      allow delete: if isVerifiedUser() && isValidId(adminId) && adminId != request.auth.uid && isAdmin();
+    }
+
+    match /clinic_settings/{settingId} {
+      allow get: if isVerifiedUser() && isValidId(settingId) && settingId == 'google_sheet';
+      allow list: if false;
+      allow create: if isVerifiedUser() &&
+        isValidId(settingId) &&
+        settingId == 'google_sheet' &&
+        isValidClinicGoogleSheetSettings(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedUser() &&
+        isValidId(settingId) &&
+        settingId == 'google_sheet' &&
+        isValidClinicGoogleSheetSettings(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'spreadsheetId',
+            'spreadsheetName',
+            'availableTabs',
+            'updatedByUid',
+            'updatedAt'
+          ]) ||
+          (
+            incoming().spreadsheetId == existing().spreadsheetId &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'spreadsheetName',
+              'availableTabs',
+              'updatedByUid',
+              'updatedAt'
+            ])
+          )
+        ) &&
+        isAdmin();
+      allow delete: if false;
+    }
+
+    match /public_clinic/{publicId} {
+      allow get: if isValidId(publicId) && (publicId == 'residents' || publicId == 'live_slots');
+      allow list: if false;
+      allow create: if isVerifiedUser() &&
+        isValidId(publicId) &&
+        (
+          (publicId == 'residents' && isValidPublicResidents(incoming())) ||
+          (publicId == 'live_slots' && isValidPublicLiveSlots(incoming()))
+        ) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow update: if isVerifiedUser() &&
+        isValidId(publicId) &&
+        (
+          (
+            publicId == 'residents' &&
+            isValidPublicResidents(incoming()) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'schemaVersion',
+              'residentsJson',
+              'residentCount',
+              'updatedByUid',
+              'updatedAt'
+            ])
+          ) ||
+          (
+            publicId == 'live_slots' &&
+            isValidPublicLiveSlots(incoming()) &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'schemaVersion',
+              'slotsJson',
+              'slotCount',
+              'updatedByUid',
+              'updatedAt'
+            ])
+          )
+        ) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        isAdmin();
+      allow delete: if false;
+    }
+
+    match /portal_requests/{requestId} {
+      allow get: if isVerifiedUser() && isValidId(requestId) && isAdmin();
+      allow list: if isVerifiedUser() && request.auth.token.email == 'hyingtan98@gmail.com';
+      allow create: if isValidId(requestId) &&
+        isValidPortalRequest(incoming()) &&
+        incoming().status == 'pending_approval' &&
+        incoming().adminNote == '' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(requestId) &&
+        isValidPortalRequest(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'therapistId',
+          'date',
+          'startTime',
+          'endTime',
+          'status',
+          'adminNote',
+          'updatedAt'
+        ]) &&
+        isAdmin();
+      allow delete: if false;
+    }
+  }
+}

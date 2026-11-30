@@ -37,6 +37,7 @@ import { AnonymousPatientPortal } from './components/AnonymousPatientPortal';
 import { ResidentWorkerView } from './components/ResidentWorkerView';
 import { WaitingListManager } from './components/WaitingListManager';
 import { GoogleSheetsIntegrationModal } from './components/GoogleSheetsIntegrationModal';
+import { ClinicContactFooter } from './components/ClinicContactFooter';
 import {
   getClinicCurrentDate,
   getClinicCurrentTime,
@@ -859,7 +860,11 @@ export default function App() {
       </section>
 
       {/* Main Work Area - Conditional based on User Role */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <main
+        className={`flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 ${
+          currentRole === 'anonymous_patient' ? 'pt-5 pb-4 sm:pt-6 sm:pb-5' : 'py-6'
+        }`}
+      >
         {/* 1. ANONYMOUS PATIENT VIEW: ONLY Live Slot Viewing and Booking */}
         {currentRole === 'anonymous_patient' && (
           <AnonymousPatientPortal
@@ -965,6 +970,8 @@ export default function App() {
           </>
         )}
       </main>
+
+      {currentRole === 'anonymous_patient' && <ClinicContactFooter />}
 
       {/* Global Modals */}
       {isBookingOpen && (

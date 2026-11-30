@@ -39,7 +39,7 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header className="sticky top-0 z-30 bg-white border-b border-slate-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-3 xl:gap-6 h-16">
+        <div className="flex items-center justify-between gap-2 sm:gap-3 xl:gap-6 h-14 sm:h-16">
           {/* Zone 1: Brand Wordmark (Role badge cancelled as requested) */}
           <div className="flex items-center gap-3 shrink-0">
             <span className="inline-flex items-center gap-1.5 text-base sm:text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap">
@@ -148,19 +148,25 @@ export const Header: React.FC<HeaderProps> = ({
           </nav>
 
           {/* Zone 3: Actions for Patient vs Internal Staff */}
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             {portalMode === 'patient' ? (
-              !isDedicatedPatientApp() && !isPublicPatientUrlMode() ? (
-                <button
-                  type="button"
-                  onClick={onOpenStaffLogin}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-600 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors shadow-2xs"
-                  title="Switch to Admin & Resident Portal"
-                >
-                  <Lock className="w-3.5 h-3.5 text-slate-500" />
-                  <span>Staff Access</span>
-                </button>
-              ) : null
+              <>
+                <span className="text-emerald-800 bg-emerald-50 px-2 sm:px-2.5 py-1 rounded-md border border-emerald-200 font-medium flex items-center gap-1.5 text-[11px] sm:text-xs whitespace-nowrap shrink-0">
+                  <span className="w-2 h-2 rounded-full bg-emerald-600 shrink-0"></span>
+                  <span>self-booking portal</span>
+                </span>
+                {!isDedicatedPatientApp() && !isPublicPatientUrlMode() && (
+                  <button
+                    type="button"
+                    onClick={onOpenStaffLogin}
+                    className="inline-flex items-center gap-1.5 px-2 sm:px-3 py-1.5 text-xs font-semibold text-slate-600 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors shadow-2xs shrink-0"
+                    title="Switch to Admin & Resident Portal"
+                  >
+                    <Lock className="w-3.5 h-3.5 text-slate-500" />
+                    <span className="hidden sm:inline">Staff Access</span>
+                  </button>
+                )}
+              </>
             ) : (
               <>
                 {/* Google Sheets Integration Launcher */}

@@ -767,7 +767,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans text-slate-800">
+    <div className="min-h-screen w-full overflow-x-hidden bg-slate-50 flex flex-col font-sans text-slate-800">
       {/* Top Header with Role Switcher */}
       <Header
         activeTab={activeTab}
@@ -808,55 +808,52 @@ export default function App() {
             </div>
 
             {/* Role Persona Guidance */}
-            <div className="flex items-center gap-2">
-              {portalMode === 'patient' ? (
-                <span className="text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200 font-medium flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-emerald-600"></span>
-                  self-booking portal
-                </span>
-              ) : currentRole === 'admin' ? (
-                <span className="text-[11px] font-bold text-purple-900 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">
-                  Admin Operations Center
-                </span>
-              ) : currentRole === 'resident_worker' && activeResident ? (
-                isResidentLockedLink ? (
-                  <span className="text-[11px] font-bold text-blue-900 bg-blue-50 px-2.5 py-1 rounded-md border border-blue-200">
-                    {activeResident.residentCode} · {activeResident.name} ({activeResident.roomNumber})
+            {portalMode !== 'patient' && (
+              <div className="flex items-center gap-2">
+                {currentRole === 'admin' ? (
+                  <span className="text-[11px] font-bold text-purple-900 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">
+                    Admin Operations Center
                   </span>
-                ) : (
-                  <div className="flex items-center gap-2 bg-slate-50 px-2.5 py-1 rounded-md border border-slate-200 text-xs">
-                    <span className="font-semibold text-slate-700">Switch Resident:</span>
-                    <select
-                      value={activeResidentId}
-                      onChange={(e) => {
-                        setActiveResidentId(e.target.value);
-                        setActiveResidentIdState(e.target.value);
-                        reloadData();
-                      }}
-                      className="bg-white border border-slate-300 rounded px-2 py-0.5 font-bold text-slate-800 focus:outline-hidden text-xs"
-                    >
-                      {therapists.map((th) => (
-                        <option key={th.id} value={th.id}>
-                          {th.residentCode} · {th.name}
-                        </option>
-                      ))}
-                    </select>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setResidentEditNotice(null);
-                        setIsManageResidentsOpen(true);
-                      }}
-                      className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-bold text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-300 rounded transition-colors cursor-pointer"
-                      title="Add new or edit resident details"
-                    >
-                      <Edit3 className="w-3 h-3" />
-                      <span>Edit</span>
-                    </button>
-                  </div>
-                )
-              ) : null}
-            </div>
+                ) : currentRole === 'resident_worker' && activeResident ? (
+                  isResidentLockedLink ? (
+                    <span className="text-[11px] font-bold text-blue-900 bg-blue-50 px-2.5 py-1 rounded-md border border-blue-200">
+                      {activeResident.residentCode} · {activeResident.name} ({activeResident.roomNumber})
+                    </span>
+                  ) : (
+                    <div className="flex items-center gap-2 bg-slate-50 px-2.5 py-1 rounded-md border border-slate-200 text-xs">
+                      <span className="font-semibold text-slate-700">Switch Resident:</span>
+                      <select
+                        value={activeResidentId}
+                        onChange={(e) => {
+                          setActiveResidentId(e.target.value);
+                          setActiveResidentIdState(e.target.value);
+                          reloadData();
+                        }}
+                        className="bg-white border border-slate-300 rounded px-2 py-0.5 font-bold text-slate-800 focus:outline-hidden text-xs"
+                      >
+                        {therapists.map((th) => (
+                          <option key={th.id} value={th.id}>
+                            {th.residentCode} · {th.name}
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setResidentEditNotice(null);
+                          setIsManageResidentsOpen(true);
+                        }}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-bold text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-300 rounded transition-colors cursor-pointer"
+                        title="Add new or edit resident details"
+                      >
+                        <Edit3 className="w-3 h-3" />
+                        <span>Edit</span>
+                      </button>
+                    </div>
+                  )
+                ) : null}
+              </div>
+            )}
           </div>
         </div>
       </section>

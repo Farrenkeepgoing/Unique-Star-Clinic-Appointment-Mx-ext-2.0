@@ -640,14 +640,14 @@ export const AnonymousPatientPortal: React.FC<AnonymousPatientPortalProps> = ({
   return (
     <div className="space-y-6">
       {/* Combined Header & Booking Parameters Card */}
-      <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-2xs space-y-4">
-        <h1 className="text-xl font-bold text-slate-900 tracking-tight">
+      <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-6 shadow-2xs space-y-4 w-full min-w-0">
+        <h1 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
           Schedule Your Physical Therapy Session
         </h1>
 
-        {/* Row 1: 1. Choose Appointment Date & 2. Filter Practitioner (Side by side, top-aligned) */}
-        <div className="flex flex-row items-start gap-3 sm:gap-6 pt-0.5">
-          <div className="flex-1 min-w-0 sm:flex-none sm:w-[230px] shrink-0">
+        {/* Row 1: 1. Choose Appointment Date & 2. Filter Practitioner (Stacked on mobile, side by side on sm+) */}
+        <div className="flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-6 pt-0.5 w-full min-w-0">
+          <div className="w-full min-w-0 sm:w-[220px] shrink-0">
             <label className="text-xs font-semibold text-slate-700 mb-2 flex items-center gap-1.5">
               <CalendarIcon className="w-3.5 h-3.5 text-slate-500 shrink-0" />
               <span className="truncate">1. Choose Appointment Date</span>
@@ -660,11 +660,11 @@ export const AnonymousPatientPortal: React.FC<AnonymousPatientPortalProps> = ({
                 setSelectedDate(e.target.value);
                 setBookingSlot(null);
               }}
-              className="w-[220px] h-[36px] text-xs sm:text-sm font-mono px-3 sm:px-3.5 py-2 border border-slate-300 rounded-lg bg-white focus:outline-teal-600"
+              className="w-[210px] max-w-full h-[36px] text-xs sm:text-sm font-mono px-3 sm:px-3.5 py-1.5 border border-slate-300 rounded-lg bg-white focus:outline-teal-600"
             />
           </div>
 
-          <div className="flex-1 min-w-0 sm:flex-none sm:w-[270px] shrink-0">
+          <div className="w-full min-w-0 sm:w-[266px] shrink-0">
             <label className="text-xs font-semibold text-slate-700 mb-2 flex items-center gap-1.5">
               <User className="w-3.5 h-3.5 text-slate-500 shrink-0" />
               <span className="truncate">2. Filter Practitioner</span>
@@ -672,7 +672,7 @@ export const AnonymousPatientPortal: React.FC<AnonymousPatientPortalProps> = ({
             <select
               value={selectedTherapistId}
               onChange={(e) => setSelectedTherapistId(e.target.value)}
-              className="w-[266px] h-[36px] text-xs sm:text-sm px-3 sm:px-3.5 py-2 border border-slate-300 rounded-lg bg-white focus:outline-teal-600"
+              className="w-[210px] max-w-full h-[36px] text-xs sm:text-sm px-3 sm:px-3.5 py-1.5 border border-slate-300 rounded-lg bg-white focus:outline-teal-600"
             >
               <option value="all">All Practitioners (Any available)</option>
               {activeTherapists.map((t) => (
@@ -684,28 +684,28 @@ export const AnonymousPatientPortal: React.FC<AnonymousPatientPortalProps> = ({
           </div>
         </div>
 
-        {/* Row 2: 3. Session */}
-        <div ref={sessionControlsRef} className="flex flex-wrap items-center gap-2.5 pt-0.5">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 mr-1">
-            <Clock className="w-3.5 h-3.5 text-slate-500" />
+        {/* Row 2: 3. Session (Label on own line on mobile, New Case & Recurring Case side-by-side below) */}
+        <div ref={sessionControlsRef} className="flex flex-wrap items-center gap-2 sm:gap-2.5 pt-0.5 w-full min-w-0">
+          <div className="basis-full sm:basis-auto flex items-center gap-1.5 text-xs font-semibold text-slate-700 sm:mr-1">
+            <Clock className="w-3.5 h-3.5 text-slate-500 shrink-0" />
             <span>3. Session</span>
           </div>
 
           {/* New Case Button */}
-          <div className="relative">
+          <div className="relative flex-1 min-w-0 sm:flex-none">
             <button
               type="button"
               onClick={() => {
                 setSelectedCaseType('new_case');
                 setBookingSlot(null);
               }}
-              className={`w-[166px] px-4 py-2.5 rounded-lg text-xs font-semibold flex items-center justify-between gap-2 transition-all ${
+              className={`w-full sm:w-[166px] px-2.5 sm:px-4 py-2.5 rounded-lg text-xs font-semibold flex items-center justify-between gap-1.5 sm:gap-2 transition-all ${
                 selectedCaseType === 'new_case'
                   ? 'border-2 border-teal-600 bg-white text-slate-900 shadow-2xs'
                   : 'border border-slate-200 bg-white hover:border-slate-300 text-slate-700'
               }`}
             >
-              <span className="whitespace-nowrap">New Case</span>
+              <span className="whitespace-nowrap truncate">New Case</span>
               <span
                 role="button"
                 tabIndex={0}
@@ -728,7 +728,7 @@ export const AnonymousPatientPortal: React.FC<AnonymousPatientPortalProps> = ({
               </span>
             </button>
             {openSessionInfo === 'new_case' && (
-              <div className="absolute left-0 top-full mt-1.5 z-20 w-52 p-2.5 bg-slate-900 text-white text-[11px] rounded-lg shadow-lg">
+              <div className="absolute left-0 top-full mt-1.5 z-20 w-48 sm:w-52 p-2.5 bg-slate-900 text-white text-[11px] rounded-lg shadow-lg">
                 <p className="font-semibold">1 Hour (60m)</p>
                 <p className="text-slate-300 mt-0.5">Initial evaluation</p>
               </div>
@@ -736,20 +736,20 @@ export const AnonymousPatientPortal: React.FC<AnonymousPatientPortalProps> = ({
           </div>
 
           {/* Recurring Case Button */}
-          <div className="relative">
+          <div className="relative flex-1 min-w-0 sm:flex-none">
             <button
               type="button"
               onClick={() => {
                 setSelectedCaseType('recurring_case');
                 setBookingSlot(null);
               }}
-              className={`w-[166px] px-4 py-2.5 rounded-lg text-xs font-semibold flex items-center justify-between gap-2 transition-all ${
+              className={`w-full sm:w-[166px] px-2.5 sm:px-4 py-2.5 rounded-lg text-xs font-semibold flex items-center justify-between gap-1.5 sm:gap-2 transition-all ${
                 selectedCaseType === 'recurring_case'
                   ? 'border-2 border-teal-600 bg-white text-slate-900 shadow-2xs'
                   : 'border border-slate-200 bg-white hover:border-slate-300 text-slate-700'
               }`}
             >
-              <span className="whitespace-nowrap">Recurring Case</span>
+              <span className="whitespace-nowrap truncate">Recurring Case</span>
               <span
                 role="button"
                 tabIndex={0}
@@ -772,7 +772,7 @@ export const AnonymousPatientPortal: React.FC<AnonymousPatientPortalProps> = ({
               </span>
             </button>
             {openSessionInfo === 'recurring_case' && (
-              <div className="absolute left-0 top-full mt-1.5 z-20 w-52 p-2.5 bg-slate-900 text-white text-[11px] rounded-lg shadow-lg">
+              <div className="absolute right-0 sm:left-0 sm:right-auto top-full mt-1.5 z-20 w-48 sm:w-52 p-2.5 bg-slate-900 text-white text-[11px] rounded-lg shadow-lg">
                 <p className="font-semibold">30 Minutes</p>
                 <p className="text-slate-300 mt-0.5">Follow-up treatment</p>
               </div>
@@ -899,9 +899,9 @@ export const AnonymousPatientPortal: React.FC<AnonymousPatientPortalProps> = ({
                   </div>
                 </div>
 
-                <div className="flex items-center">
+                <div className="flex items-center max-w-full">
                   <span
-                    className={`text-[11px] px-2.5 py-1 rounded border font-medium whitespace-nowrap ${
+                    className={`text-[11px] px-2.5 py-1 rounded border font-medium max-w-full sm:whitespace-nowrap ${
                       isWorkingDay
                         ? 'text-teal-800 bg-teal-50 border-teal-200'
                         : 'text-slate-600 bg-slate-100 border-slate-200'
